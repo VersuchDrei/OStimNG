@@ -228,8 +228,10 @@ namespace Threading {
     }
 
     bool ThreadManager::migrateThread(ThreadId oldThreadId, std::vector<GameAPI::GameActor> newActors,
-                                       std::function<void(int32_t)> onComplete, int startDelayMs) {
-        logger::info("migrating thread {} with {} actors - COMPLETE STOP THEN START", oldThreadId, newActors.size());
+                                       std::function<void(int32_t)> onComplete, int startDelayMs,
+                                       const std::string& startingSceneId) {
+        logger::info("migrating thread {} with {} actors - COMPLETE STOP THEN START (explicitScene='{}')",
+                     oldThreadId, newActors.size(), startingSceneId);
         
         ThreadMigrationState state;
         Graph::Node* selectedStartNode = nullptr;
@@ -272,12 +274,24 @@ namespace Threading {
         // Lock released - can now safely call ActorCondition::create and getRandomNode
         
         // BEFORE stopping old thread, verify we can find a starting node for new actor count
-        if (state.currentNode && state.currentNode->actors.size() == newActors.size()) {
+        if (!startingSceneId.empty()) {
+            Graph::Node* explicitNode = Graph::GraphTable::getNodeById(startingSceneId);
+            if (explicitNode && !explicitNode->isTransition && explicitNode->actors.size() == newActors.size()) {
+                selectedStartNode = explicitNode;
+                logger::info("Using explicit migration starting node {} for {} actors",
+                             selectedStartNode->scene_id, newActors.size());
+            } else {
+                logger::warn("Explicit migration starting node '{}' not found or incompatible (expected {} actors), falling back",
+                             startingSceneId, newActors.size());
+            }
+        }
+
+        if (!selectedStartNode && state.currentNode && state.currentNode->actors.size() == newActors.size()) {
             // Actor count unchanged - can restore same node and speed
             logger::info("Actor count unchanged ({}), will restore node {} with speed {}",
                 newActors.size(), state.currentNode->scene_id, state.currentSpeed);
             selectedStartNode = state.currentNode;
-        } else {
+        } else if (!selectedStartNode) {
             // Actor count changed - must find appropriate starting node for new count
             logger::info("Actor count changed from {} to {}, finding appropriate starting node",
                 state.currentNode ? state.currentNode->actors.size() : 0, newActors.size());
@@ -364,6 +378,12 @@ namespace Threading {
         ThreadStartParams params;
         params.actors = newActors;
         params.furniture = state.furniture;
+        if (selectedStartNode && state.furniture && state.furnitureType && selectedStartNode->furnitureType &&
+            !state.furnitureType->isChildOf(selectedStartNode->furnitureType)) {
+            logger::info("Clearing incompatible furniture during migration to scene '{}'",
+                         selectedStartNode->scene_id);
+            params.furniture = GameAPI::GameObject();
+        }
         params.threadFlags = state.threadFlags;
         params.metadata = state.metadata;
 
