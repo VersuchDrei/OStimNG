@@ -36,7 +36,8 @@ namespace Threading {
         // Returns false if validation fails immediately, true if migration was scheduled.
         // onComplete is called with the new thread ID on success, or -1 on failure.
         bool migrateThread(ThreadId oldThreadId, std::vector<GameAPI::GameActor> newActors,
-                           std::function<void(int32_t)> onComplete = nullptr, int startDelayMs = 500);
+                           std::function<void(int32_t)> onComplete = nullptr, int startDelayMs = 500,
+                           const std::string& startingSceneId = "");
 
     private:
         using ThreadMap = std::unordered_map<ThreadId, Thread*>;
