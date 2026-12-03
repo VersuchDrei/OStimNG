@@ -37,7 +37,6 @@ namespace GameAPI {
             x *= mult;
             y *= mult;
             z *= mult;
-            r *= mult;
         }
 
         void loadJson(std::string& path, json json);
