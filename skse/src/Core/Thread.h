@@ -195,16 +195,18 @@ namespace Threading {
     public:
         // if you want to register for an event only for the duration of a node register to the NodeHandlers version of the event
         // NodeHandlers will be cleared on every node change
-        inline void registerLoopListener(std::function<void()> listener) { loopListeners.push_back(listener); }
-        inline void registerPeakListener(std::function<void(actionIndex)> listener) { peakListeners.push_back(listener); }
-        inline void registerNodeChangedListener(std::function<void()> listener) { nodeChangedListeners.push_back(listener); }
-        inline void registerSpeedChangedListener(std::function<void()> listener) { speedChangedListeners.push_back(listener); }
-        inline void registerClimaxListener(std::function<void(ThreadActor*)> listener) { climaxListeners.push_back(listener); }
-        inline void registerThreadEndListener(std::function<void()> listener) { threadEndListeners.push_back(listener); }
+        // listeners can be registered from other threads (e.g. the sex toy reload thread) while the loop thread invokes them
+        inline void registerLoopListener(std::function<void()> listener) { std::unique_lock<std::mutex> lock(listenerLock); loopListeners.push_back(listener); }
+        inline void registerPeakListener(std::function<void(actionIndex)> listener) { std::unique_lock<std::mutex> lock(listenerLock); peakListeners.push_back(listener); }
+        inline void registerNodeChangedListener(std::function<void()> listener) { std::unique_lock<std::mutex> lock(listenerLock); nodeChangedListeners.push_back(listener); }
+        inline void registerSpeedChangedListener(std::function<void()> listener) { std::unique_lock<std::mutex> lock(listenerLock); speedChangedListeners.push_back(listener); }
+        inline void registerClimaxListener(std::function<void(ThreadActor*)> listener) { std::unique_lock<std::mutex> lock(listenerLock); climaxListeners.push_back(listener); }
+        inline void registerThreadEndListener(std::function<void()> listener) { std::unique_lock<std::mutex> lock(listenerLock); threadEndListeners.push_back(listener); }
 
         void sendPeak(actionIndex peak);
 
     private:
+        std::mutex listenerLock;
         std::vector<std::function<void()>> loopListeners;
         std::vector<std::function<void(actionIndex)>> peakListeners;
         std::vector<std::function<void()>> nodeChangedListeners;

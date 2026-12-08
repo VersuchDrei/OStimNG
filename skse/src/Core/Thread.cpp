@@ -286,7 +286,7 @@ namespace Threading {
 
         alignActors();
 
-        EventUtil::invokeListeners(nodeChangedListeners);
+        EventUtil::invokeListeners(listenerLock, nodeChangedListeners);
 
         // sounds
         // sounds need to happen after the node handler is reset because of peak sounds
@@ -353,7 +353,7 @@ namespace Threading {
         m_actors.insert(std::make_pair(index, ThreadActor(this, index, actor)));
         ThreadActor* threadActor = GetActor(index);
         threadActor->initContinue();
-        threadActor->registerClimaxListener([this, threadActor]() { EventUtil::invokeListeners(climaxListeners, threadActor); });
+        threadActor->registerClimaxListener([this, threadActor]() { EventUtil::invokeListeners(listenerLock, climaxListeners, threadActor); });
         logger::info("aligning actor");
         alignActor(threadActor, {});
     }
@@ -445,7 +445,7 @@ namespace Threading {
             player->loop();
         }
 
-        EventUtil::invokeListeners(loopListeners);
+        EventUtil::invokeListeners(listenerLock, loopListeners);
     }
 
     ThreadActor* Thread::GetActor(GameAPI::GameActor a_actor) {
@@ -519,7 +519,7 @@ namespace Threading {
             actorIt.second.changeSpeed(speed);
         }
 
-        EventUtil::invokeListeners(speedChangedListeners);
+        EventUtil::invokeListeners(listenerLock, speedChangedListeners);
         GameAPI::GameEvents::sendSpeedChangedEvent(m_threadId, m_currentNode->scene_id, speed);
         if (playerThread) {
             UI::UIState::GetSingleton()->SpeedChanged(this, speed);
@@ -712,7 +712,7 @@ namespace Threading {
 
         logger::info("closed thread {}", m_threadId);
 
-        EventUtil::invokeListeners(threadEndListeners);
+        EventUtil::invokeListeners(listenerLock, threadEndListeners);
 
         GameAPI::GameEvents::sendEndEvent(m_threadId, this, getGameActors(), threadEndOriginator);
     }
@@ -931,7 +931,7 @@ namespace Threading {
     }
 
     void Thread::sendPeak(actionIndex action) {
-        EventUtil::invokeListeners(peakListeners, action);
+        EventUtil::invokeListeners(listenerLock, peakListeners, action);
     }
 
 
