@@ -55,8 +55,8 @@ condition types:
 	the condition applies if the count of qualifying furniture markers matches the number condition
 "markertype" (string): the type of markers to count
 	possible values are "sleep" and "sit"
-"minZ": (string) the minimum Z coordinate a marker needs to have to be counted
-"maxZ": (string) the maximum Z coordinate a marker can have to be counted
+"minZ" (float): the minimum Z coordinate a marker needs to have to be counted
+"maxZ" (float): the maximum Z coordinate a marker can have to be counted
 "value" (int): the value to check the marker count against
 "condition" (string): the number condition to check agains the value, possible values are:
 	"equals": the marker count has to be equal to the value

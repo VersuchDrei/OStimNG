@@ -20,7 +20,7 @@ examples: OStimEvent.spank,1 - the actor playing the animation has spanked the a
 
 --- OStimUndress ---
 removes all of the actors clothes
-syntax: OStimRedress
+syntax: OStimUndress
 
 --- OStimRedress ---
 redresses all previously undressed clothes on the actor
@@ -29,14 +29,14 @@ syntax: OStimRedress
 --- OStimUndressPartial ---
 removes all of the actors clothes that match the slot mask, slot masks have to be given in hexadecimal notation
 for slot mask values refer to: https://www.creationkit.com/index.php?title=Slot_Masks_-_Armor
-syntax: OStmUndressPartial.[slotmask]
+syntax: OStimUndressPartial.[slotmask]
 examples: OStimUndressPartial.0x1 - removes the actors helmet
 		  OStimUndressPartial.0x60 - removes the actors amulet and ring
 
 --- OStimRedressPartial ---
 redresses all previously undressed clothes on the actor that match the slot mask, slot masks have to be given in hexadecimal notation
 for slot mask values refer to: https://www.creationkit.com/index.php?title=Slot_Masks_-_Armor
-syntax: OStmRedressPartial.[slotmask]
+syntax: OStimRedressPartial.[slotmask]
 examples: OStimRedressPartial.0x1 - redresses the actors helmet
 		  OStimRedressPartial.0x60 - redresses the actors amulet and ring
 
@@ -55,7 +55,8 @@ examples: OStimEquipObject.strapon - equips a strap on
 		  OStimEquipObject.tongue - adds a tongue to the actor
 
 --- OStimUnequipObject ---
-removes an equip object from the actor (see equip objects README)syntax: OStimEquipObject.[type]
+removes an equip object from the actor (see equip objects README)
+syntax: OStimUnequipObject.[type]
 examples: OStimUnequipObject.strapon - unequips the strap on
 		  OStimUnequipObject.tongue - removes the tongue to the actor
 
