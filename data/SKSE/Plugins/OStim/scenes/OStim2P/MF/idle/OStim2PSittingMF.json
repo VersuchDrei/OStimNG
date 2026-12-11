@@ -14,6 +14,11 @@
 			"icon": "OStim/symbols/gender_ff"
 		},
 		{
+			"destination": "OStim2PSittingFF",
+			"description": "$ostim_nav_embrace_t{1}",
+			"icon": "OStim/sensual/embrace_ff"
+		},
+		{
 			"destination": "OStim2PKneelingLyingFrontMM",
 			"description": "$ostim_nav_idle_mm",
 			"icon": "OStim/symbols/gender_mm"
@@ -64,7 +69,7 @@
 	],
 	"actors":[
 		{
-			"intendedSex": "male",
+			"intendedSex": "any",
 			"sosBend": 7,
 			"scale": 1.03,
 			"tags": [
