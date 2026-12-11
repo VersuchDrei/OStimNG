@@ -30,6 +30,11 @@ namespace Threading {
                 return -1;
             }
 
+            if (actor.isInCombat()) {
+                GameAPI::Game::notification(actor.getName() + " is in combat");
+                return -1;
+            }
+
             if (VectorUtil::contains(actorSet, actor)) {
                 GameAPI::Game::notification("duplicate actor in list: " + actor.getName());
                 return -1;
