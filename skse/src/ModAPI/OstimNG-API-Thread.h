@@ -15,7 +15,8 @@ namespace OstimNG_API::Thread
 
     enum class InterfaceVersion : uint8_t
     {
-        V1
+        V1,
+        V2  // V2 appends MigrateThreadToScene to IThreadInterface
     };
 
     enum class APIResult : uint8_t
@@ -285,11 +286,19 @@ namespace OstimNG_API::Thread
         // Get the position index of an actor in a thread by FormID. Returns -1 if not found.
         // GetActors() fills buffer in ascending position order (position 0 -> buffer[0]).
         virtual int32_t GetActorPosition(uint32_t threadID, uint32_t actorFormID) noexcept = 0;
+
+        // Stop the old thread and start a new one at an explicit startingSceneID (or nullptr/"" for auto).
+        virtual int32_t MigrateThreadToScene(uint32_t threadID, const uint32_t* actorFormIDs, uint32_t actorCount,
+                                             const char* startingSceneID,
+                                             void (*onComplete)(int32_t newThreadID, void* context) = nullptr,
+                                             void* context = nullptr,
+                                             int startDelayMs = 500) noexcept = 0;
     };
 
     using _RequestPluginAPI_Thread = IThreadInterface* (*)(InterfaceVersion a_interfaceVersion, const char* a_pluginName, REL::Version a_pluginVersion);
 
-    inline IThreadInterface* GetAPI(const char* pluginName, REL::Version pluginVersion)
+    inline IThreadInterface* GetAPI(const char* pluginName, REL::Version pluginVersion,
+                                    InterfaceVersion requestedVersion = InterfaceVersion::V1)
     {
         const auto ostim = GetModuleHandleA("OStim.dll");
         if (!ostim)
@@ -300,7 +309,7 @@ namespace OstimNG_API::Thread
         if (!requestAPI)
             return nullptr;
 
-        return requestAPI(InterfaceVersion::V1, pluginName, pluginVersion);
+        return requestAPI(requestedVersion, pluginName, pluginVersion);
     }
     
     // Internal helper for OStim code to notify events

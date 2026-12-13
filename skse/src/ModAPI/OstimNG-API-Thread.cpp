@@ -596,6 +596,15 @@ namespace OstimNG_API::Thread
                               void* context = nullptr,
                               int startDelayMs = 500) noexcept override
         {
+            return MigrateThreadToScene(threadID, actorFormIDs, actorCount, nullptr, onComplete, context, startDelayMs);
+        }
+
+        int32_t MigrateThreadToScene(uint32_t threadID, const uint32_t* actorFormIDs, uint32_t actorCount,
+                                     const char* startingSceneID,
+                                     void (*onComplete)(int32_t, void*) = nullptr,
+                                     void* context = nullptr,
+                                     int startDelayMs = 500) noexcept override
+        {
             if (!actorFormIDs || actorCount == 0) {
                 if (onComplete) onComplete(-1, context);
                 return -1;
@@ -609,17 +618,18 @@ namespace OstimNG_API::Thread
                 }
                 actors.push_back(GameAPI::GameActor(actor));
             }
+            std::string explicitScene = startingSceneID ? startingSceneID : "";
             if (onComplete) {
                 // Async: wrap raw pointer into a lambda internally (safe — doesn't cross ABI boundary)
                 bool scheduled = Threading::ThreadManager::GetSingleton()->migrateThread(threadID, actors,
-                    [onComplete, context](int32_t id) { onComplete(id, context); }, startDelayMs);
+                    [onComplete, context](int32_t id) { onComplete(id, context); }, startDelayMs, explicitScene);
                 return scheduled ? 0 : -1;
             } else {
                 // Sync: block on a promise/future to get the real new thread ID
                 auto promise = std::make_shared<std::promise<int32_t>>();
                 auto future = promise->get_future();
                 bool scheduled = Threading::ThreadManager::GetSingleton()->migrateThread(threadID, actors,
-                    [promise](int32_t id) { promise->set_value(id); }, startDelayMs);
+                    [promise](int32_t id) { promise->set_value(id); }, startDelayMs, explicitScene);
                 if (!scheduled) return -1;
                 return future.get();  // blocks calling thread until async migration completes
             }
@@ -677,6 +687,7 @@ SKSE_EXPORT OstimNG_API::Thread::IThreadInterface* RequestPluginAPI_Thread(
     switch (version)
     {
         case OstimNG_API::Thread::InterfaceVersion::V1:
+        case OstimNG_API::Thread::InterfaceVersion::V2:
             return OstimNG_API::Thread::ThreadInterface::GetSingleton();
         default:
             SKSE::log::warn("OStim::RequestPluginAPI_Thread called with unsupported version");

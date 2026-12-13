@@ -44,14 +44,14 @@ expression:
 "sets" (list<string>): a list of sets that contain this expression
 	vanilla sets are "openmouth", "tongue" and "default"
 "female" (object): the expression for a female Skyrim actor (see gender expression)
-"male" (object"): the expression for a male Skyrim actor (see gender expression)
+"male" (object): the expression for a male Skyrim actor (see gender expression)
 
 gender expression:
 "duration" (float): the duration in seconds this expression will stay when used as an event expression, does not affect underlying or override expressions
 "expression" (object): properties of the emotional expression to make (see properties)
 "modifiers" (list<object>): a list of properties of eye modifiers to make (see properties)
 "phonemes" (list<object>): a list of properties of mouth phonemes to make (see properties)
-"phonemeObjecs" (list<string>): a list of equip object types to equip when playing this expressions phonemes
+"phonemeObjects" (list<string>): a list of equip object types to equip when playing this expressions phonemes
 	these will get unequipped if another expression overwrites the phonemes and equipped again when the override ends
 "phonemeObjectThreshold" (float): an excitement threshold for the phoneme objects, if set phoneme objects will only be equipped if the actor has at least this amount of excitement
 
