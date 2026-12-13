@@ -9,7 +9,7 @@
 	],
 	"navigations":[
 		{
-			"destination": "OStim2PKneelingLyingFF",
+			"destination": "OStim2PSittingFF",
 			"description": "$ostim_nav_idle_ff",
 			"icon": "OStim/symbols/gender_ff"
 		},

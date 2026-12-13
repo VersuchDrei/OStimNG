@@ -4,27 +4,27 @@
   "length": 2.0,
   "speeds": [
     {
-      "animation": "_Sx-StandingSexForwardBend_S1",
+      "animation": "OStim2PStandingBehindFuckBendOverMF_S1",
       "playbackSpeed": 1,
       "displaySpeed": 0.5
     },
     {
-      "animation": "_Sx-StandingSexForwardBend_S2",
+      "animation": "OStim2PStandingBehindFuckBendOverMF_S2",
       "playbackSpeed": 1,
       "displaySpeed": 1
     },
     {
-      "animation": "_Sx-StandingSexForwardBend_S3",
+      "animation": "OStim2PStandingBehindFuckBendOverMF_S3",
       "playbackSpeed": 1,
       "displaySpeed": 1.5
     },
     {
-      "animation": "_Sx-StandingSexForwardBend_S4",
+      "animation": "OStim2PStandingBehindFuckBendOverMF_S4",
       "playbackSpeed": 1,
       "displaySpeed": 2
     },
     {
-      "animation": "_Sx-StandingSexForwardBend_S5",
+      "animation": "OStim2PStandingBehindFuckBendOverMF_S5",
       "playbackSpeed": 1,
       "displaySpeed": 2.5
     }
