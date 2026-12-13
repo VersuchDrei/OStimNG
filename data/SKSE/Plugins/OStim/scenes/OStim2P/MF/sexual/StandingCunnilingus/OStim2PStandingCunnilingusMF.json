@@ -47,7 +47,7 @@
   "actors": [
     {
       "type": "npc",
-      "intendedSex": "male",
+      "intendedSex": "any",
       "sosBend": 2,
       "scale": 1.03,
       "lookUp": -100,

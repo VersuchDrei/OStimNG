@@ -57,7 +57,7 @@
 	],
 	"actors":[
 		{
-			"intendedSex": "male",
+			"intendedSex": "any",
 			"sosBend": 7,
 			"scale": 1.03,
 			"tags": [

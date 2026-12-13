@@ -56,7 +56,7 @@
   "actors": [
     {
       "type": "npc",
-      "intendedSex": "male",
+      "intendedSex": "any",
       "sosBend": 6,
       "scale": 1.03,
       "tags": [

@@ -39,7 +39,7 @@
 	],
 	"actors":[
 		{
-			"intendedSex": "male",
+			"intendedSex": "any",
 			"sosBend": 9,
 			"scale": 1.03,
       		"lookUp": 20,
