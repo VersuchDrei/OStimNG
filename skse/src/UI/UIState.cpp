@@ -105,6 +105,7 @@ namespace UI {
 
     void UIState::HandleThreadRemoved(Threading::Thread* thread) {
         if (currentThread == thread) {
+            currentNode = nullptr;
             currentThread = nullptr;
         }
     }

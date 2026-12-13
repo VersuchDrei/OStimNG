@@ -126,21 +126,22 @@ namespace UI::Scene {
     void SceneMenu::BuildMenuData(MenuData& menuData) {
         auto state = UI::UIState::GetSingleton();
         auto currentNode = state->currentNode;
-        if (!state->currentNode) return;
-        if (currentNode->isTransition || state->currentThread->isInSequence() ||
-            (state->currentThread->getThreadFlags() & Threading::ThreadFlag::NO_PLAYER_CONTROL)) {
+        auto currentThread = state->currentThread;
+        if (!currentNode || !currentThread) return;
+        if (currentNode->isTransition || currentThread->isInSequence() ||
+            (currentThread->getThreadFlags() & Threading::ThreadFlag::NO_PLAYER_CONTROL)) {
             menuData.options.clear();
         } else {
-            std::vector<Trait::ActorCondition> conditions = state->currentThread->getActorConditions();
+            std::vector<Trait::ActorCondition> conditions = currentThread->getActorConditions();
 
             for (auto& nav : currentNode->navigations) {
                 if (nav.fulfilledBy(conditions) &&
-                    state->currentThread->getFurnitureTypeInternal()->isChildOf(nav.nodes.back()->furnitureType)) {
+                    currentThread->getFurnitureTypeInternal()->isChildOf(nav.nodes.back()->furnitureType)) {
                     menuData.options.push_back({.nodeId = nav.nodes.front()->scene_id,
                                                 .title = nav.nodes.back()->scene_name,
                                                 .imagePath = nav.icon,
                                                 .border = nav.border,
-                                                .description = nav.getDescription(state->currentThread)});
+                                                .description = nav.getDescription(currentThread)});
                 }
             }
         }

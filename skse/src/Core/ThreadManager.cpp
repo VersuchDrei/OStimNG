@@ -90,6 +90,16 @@ namespace Threading {
             threadID = idGenerator.get();
         }
 
+        for (GameAPI::GameActor& actor : params.actors) {
+            if (actor.isInCombat()) {
+                GameAPI::Game::notification(actor.getName() + " is in combat");
+                if (threadID != 0) {
+                    idGenerator.free(threadID);
+                }
+                return -1;
+            }
+        }
+
         Thread* thread = new Thread(threadID, params);
         m_threadMap.insert(std::make_pair(threadID, thread));
 
