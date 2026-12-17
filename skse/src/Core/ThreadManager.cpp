@@ -12,6 +12,67 @@
 #include "Util/VectorUtil.h"
 
 namespace Threading {
+    namespace {
+        constexpr float suppressedGreetingDistance = 0.0f;
+
+        RE::Setting* findGreetingDistance() {
+            auto* settings = RE::GameSettingCollection::GetSingleton();
+            auto* setting = settings ? settings->GetSetting("fAIMinGreetingDistance") : nullptr;
+            return setting && setting->GetType() == RE::Setting::Type::kFloat ? setting : nullptr;
+        }
+    }
+
+    void ThreadManager::queueGreetingSuppression(bool suppress) {
+        // The caller holds m_threadMapMtx. Ignore tasks superseded by a scene or load transition.
+        const auto revision = ++greetingRevision;
+        GameAPI::Game::runSynced([this, revision, suppress] {
+            std::unique_lock lock(m_threadMapMtx);
+            if (revision != greetingRevision) {
+                return;
+            }
+
+            if (!suppress) {
+                restoreGreetingDistance();
+                return;
+            }
+
+            auto* setting = findGreetingDistance();
+            if (!setting) {
+                logger::warn("Cannot suppress greetings: fAIMinGreetingDistance is unavailable");
+                return;
+            }
+
+            const float currentDistance = setting->GetFloat();
+            if (greetingDistanceBefore && currentDistance == suppressedGreetingDistance) {
+                return;
+            }
+
+            greetingDistanceBefore = currentDistance;
+            setting->SetFloat(suppressedGreetingDistance);
+        });
+    }
+
+    void ThreadManager::restoreGreetingDistance() {
+        if (!greetingDistanceBefore) {
+            return;
+        }
+
+        if (auto* setting = findGreetingDistance()) {
+            if (setting->GetFloat() == suppressedGreetingDistance) {
+                setting->SetFloat(*greetingDistanceBefore);
+            }
+        } else {
+            logger::warn("Cannot restore greetings: fAIMinGreetingDistance is unavailable");
+        }
+        greetingDistanceBefore.reset();
+    }
+
+    void ThreadManager::resetGreetingSuppression() {
+        std::unique_lock lock(m_threadMapMtx);
+        ++greetingRevision;
+        restoreGreetingDistance();
+    }
+
     ThreadManager::ThreadManager() {
         // Register Thread API listeners
         registerThreadStartListener([](Thread* thread) {
@@ -96,6 +157,9 @@ namespace Threading {
 
         Thread* thread = new Thread(threadID, params);
         m_threadMap.insert(std::make_pair(threadID, thread));
+        if (threadID == 0) {
+            queueGreetingSuppression(true);
+        }
 
         thread->registerSpeedChangedListener([this, thread]() { EventUtil::invokeListeners(speedChangedListeners, thread); });
         thread->registerNodeChangedListener([this, thread]() { EventUtil::invokeListeners(nodeChangedListeners, thread); });
@@ -138,6 +202,8 @@ namespace Threading {
         // this is a force close due to the user loading another save
         // so no need to free actors etc. here
         std::unique_lock<std::shared_mutex> lock(m_threadMapMtx);
+        ++greetingRevision;
+        restoreGreetingDistance();
         for (auto& entry : m_threadMap) {
             delete entry.second;
         }
@@ -212,6 +278,9 @@ namespace Threading {
             Thread* thread = it->second;
             UI::UIState::GetSingleton()->HandleThreadRemoved(thread);
             m_threadMap.erase(threadID);
+            if (threadID == 0) {
+                queueGreetingSuppression(false);
+            }
             thread->close();
             delete thread;
             if (threadID != 0) {
@@ -357,7 +426,11 @@ namespace Threading {
         if (oldHadPlayer && !newWillHavePlayer) {
             logger::info("Player being removed - restoring camera/UI settings");
             oldThread->restorePlayerSettings();
+            queueGreetingSuppression(false);
         }
+
+        const auto greetingHandoff = oldHadPlayer && newWillHavePlayer
+            ? std::optional{greetingRevision} : std::nullopt;
         
         // Tell thread which actors are continuing (will use freeFast), others will use free()
         oldThread->setContinuingActors(newActors);
@@ -409,7 +482,7 @@ namespace Threading {
         // Step 3: wait configured timeout (startDelayMs) for cleanup tasks to finish.
         // Step 4: start new thread on main game thread.
         // Step 5: fade back from black.
-        std::thread([this, params, state, closingThread, closingId, shouldFreeId, onComplete, startDelayMs, FADE_IN_DURATION]() {
+        std::thread([this, params, state, closingThread, closingId, shouldFreeId, onComplete, startDelayMs, greetingHandoff, FADE_IN_DURATION]() {
             // Wait until the screen is fully black before stopping the old thread
             std::this_thread::sleep_for(std::chrono::milliseconds(FADE_OUT_MS));
 
@@ -426,8 +499,19 @@ namespace Threading {
             std::this_thread::sleep_for(std::chrono::milliseconds(startDelayMs));
 
             logger::info("STARTING new thread with {} actors after delay", params.actors.size());
-            GameAPI::Game::runSynced([this, params, state, onComplete, closingId]() {
-                int newThreadId = startThread(params);  // acquires lock internally
+            GameAPI::Game::runSynced([this, params, state, onComplete, closingId, greetingHandoff]() {
+                int newThreadId = -1;
+                {
+                    std::unique_lock lock(m_threadMapMtx);
+                    // A load or another player scene can supersede a pending handoff.
+                    if (!greetingHandoff || *greetingHandoff == greetingRevision) {
+                        newThreadId = startThreadNoLock(params);
+                        if (newThreadId < 0 && greetingHandoff) {
+                            ++greetingRevision;
+                            restoreGreetingDistance();
+                        }
+                    }
+                }
 
                 if (newThreadId < 0) {
                     logger::error("failed to start new thread after migration");
@@ -435,7 +519,7 @@ namespace Threading {
                     return;
                 }
 
-                Thread* newThread = m_threadMap[newThreadId];
+                Thread* newThread = GetThread(newThreadId);
                 if (newThread) {
                     newThread->restoreStateFromMigration(state);
                     logger::info("successfully migrated thread {} to thread {}", closingId, newThreadId);
