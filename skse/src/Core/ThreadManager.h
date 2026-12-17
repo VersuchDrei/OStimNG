@@ -7,7 +7,9 @@
 #include "GameAPI/GameActor.h"
 #include "Serial/OldThread.h"
 #include "Util/IDGenerator.h"
+#include <cstdint>
 #include <functional>
+#include <optional>
 #include <shared_mutex>
 
 namespace Threading {    
@@ -19,6 +21,7 @@ namespace Threading {
         Thread* getPlayerThread();
         void queueThreadStop(ThreadId threadID);
         void UntrackAllThreads();
+        void resetGreetingSuppression();
         bool AnySceneRunning();
         bool playerThreadRunning();
         inline int getThreadCount() { return m_threadMap.size(); }
@@ -46,9 +49,13 @@ namespace Threading {
         ThreadMap m_threadMap;
         std::thread m_excitementThread;
         std::vector<ThreadId> threadStopQueue;
+        std::optional<float> greetingDistanceBefore;
+        std::uint64_t greetingRevision = 0;
 
         void stopThreadNoLock(ThreadId threadID);
         int startThreadNoLock(ThreadStartParams params);
+        void queueGreetingSuppression(bool suppress);
+        void restoreGreetingDistance();
 
 #pragma region events
     public:
