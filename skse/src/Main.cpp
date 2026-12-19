@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "Core.h"
+#include "Core/ThreadManager.h"
 
 #include "Events/EventListener.h"
 #include "GameLogic/GameHooks.h"
@@ -73,12 +74,16 @@ namespace {
                 Core::dataLoaded();
                 SKSE::GetTaskInterface()->AddTask([]() { Core::postDataLoaded(); });
             } break;
+            case SKSE::MessagingInterface::kPreLoadGame: {
+                Threading::ThreadManager::GetSingleton()->resetGreetingSuppression();
+            } break;
             case SKSE::MessagingInterface::kPostLoadGame: {
                 Events::EventListener::handleGameLoad();
                 Core::sessionLoaded();
                 Core::sessionStarted();
             } break;
             case SKSE::MessagingInterface::kNewGame: {
+                Threading::ThreadManager::GetSingleton()->resetGreetingSuppression();
                 Events::EventListener::handleGameLoad();
                 Core::newSession();
                 Core::sessionStarted();
