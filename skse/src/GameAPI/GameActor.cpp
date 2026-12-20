@@ -202,6 +202,15 @@ namespace GameAPI {
         weaponry.leftHand = form->GetEquippedObject(true);
         weaponry.ammo = form->GetCurrentAmmo();
 
+        // two-handed weapons, bows and crossbows are reported in both hands
+        // equipping them a second time to the left hand clears the weapon data, so they can no longer fire
+        if (weaponry.rightHand && weaponry.rightHand == weaponry.leftHand) {
+            RE::TESObjectWEAP* weapon = weaponry.rightHand->As<RE::TESObjectWEAP>();
+            if (weapon && (weapon->IsTwoHandedSword() || weapon->IsTwoHandedAxe() || weapon->IsBow() || weapon->IsCrossbow())) {
+                weaponry.leftHand = nullptr;
+            }
+        }
+
         return weaponry;
     }
 
