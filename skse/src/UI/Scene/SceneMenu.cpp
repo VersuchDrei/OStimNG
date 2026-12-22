@@ -35,13 +35,23 @@ namespace UI::Scene {
         }
         OStimMenu::Show();
         ApplyPositions();
+
         // Hide HUD
-        auto hudMenu = RE::UI::GetSingleton()->GetMenu(RE::HUDMenu::MENU_NAME);
-        if (hudMenu) {
+        SKSE::GetTaskInterface()->AddUITask([this]() {
+            auto hudMenu = RE::UI::GetSingleton()->GetMenu(RE::HUDMenu::MENU_NAME);
+            if (!hudMenu) {
+                return;
+            }
+
             auto& movie = hudMenu->uiMovie;
+            if (!movie) {
+                return;
+            }
+
             RE::GFxValue args[6]{false, "", false, true, false, false};
             movie->Invoke("_root.HUDMovieBaseInstance.SetCrosshairTarget", nullptr, args, 6);
-        }
+        });
+        
     }
 
     void SceneMenu::Hide() { OStimMenu::Hide(); }

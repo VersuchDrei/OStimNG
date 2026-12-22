@@ -73,6 +73,11 @@ namespace UI::Search {
         if (UI::UIState::IsExternalUIEnabled()) {
             return; // External UI (e.g., OStim Prism) is handling the UI
         }
+
+        if (isOpen()) {
+            return;
+        }
+
         OStimMenu::Show();
         ApplyPositions();
 
@@ -89,11 +94,15 @@ namespace UI::Search {
     }
 
     void SearchMenu::Hide() {
+        if (!isOpen()) {
+            return;
+        }
+
+        bool wasOpen = _isOpen;
         OStimMenu::Hide();
 
         auto controlMap = RE::ControlMap::GetSingleton();
         controlMap->AllowTextInput(false);
-        
 
         QueueUITask([this]() {
             Locker locker(_lock);

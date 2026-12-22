@@ -11,6 +11,7 @@ namespace UI {
 		void Show();
 		void Hide();
 		void Update() {
+            Locker locker(_lock);
 			while (!_taskQueue.empty()) {
 				auto& task = _taskQueue.front();
 				task();
