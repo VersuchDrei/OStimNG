@@ -38,6 +38,10 @@ namespace Toys {
             }
             isReloading = false;
 
+            if (toys.empty()) {
+                return;
+            }
+
             if (!Settings::Settings::getSingleton()->getToySettings(Settings::ToySettings::GLOBAL_KEY)->getSlotSettings(Settings::SlotSettings::GLOBAL_KEY)->enabled) {
                 return;
             }
